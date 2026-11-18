@@ -1,0 +1,28 @@
+Package: opengl
+Version: 0.0
+Port-Version: 8
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 797c98d0843731348bedbf4a351aa06e00f69bbcac3cb5e875569f3cd4627e0f
+Description: Open Graphics Library (OpenGL)[3][4][5] is a cross-language, cross-platform application programming interface (API) for rendering 2D and 3D vector graphics.
+Status: install ok installed
+
+Package: glew
+Version: 2.1.0
+Port-Version: 10
+Depends: opengl
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 8f0428290f75426df2092a52367202041701749a055bda02c098cc8a63d4448a
+Description: The OpenGL Extension Wrangler Library (GLEW) is a cross-platform open-source C/C++ extension loading library.
+Status: install ok installed
+
+Package: glfw3
+Version: 3.3.2
+Port-Version: 1
+Architecture: x64-windows
+Multi-Arch: same
+Abi: c9584e84857f486df49bc9d30f91845668e64cd29168fc58aae83be6650fc6ec
+Description: GLFW is a free, Open Source, multi-platform library for OpenGL, OpenGL ES and Vulkan application development. It provides a simple, platform-independent API for creating windows, contexts and surfaces, reading input, handling events, etc.
+Status: install ok installed
+
