@@ -24,6 +24,60 @@ inline std::vector<Vertex> houseVertices()
     // In A1, (0, 0) maps to the screen center; x/y are normalized coordinates, not pixels.
     // Build the whole house around local (0, 0), using the center of its outer bounds
     // as the origin: (minX + maxX) / 2 = (minY + maxY) / 2 = 0.
+     
+ 
+#include <vector>
+
+        struct Vertex
+    {
+        float x, y;
+        float r, g, b;
+    };
+
+    std::vector<Vertex> vertices;
+
+    // 벽: 사각형
+    vertices.insert(vertices.end(), {
+        {-0.4f, -0.4f, 0.8f, 0.5f, 0.3f},
+        { 0.4f, -0.4f, 0.8f, 0.5f, 0.3f},
+        { 0.4f,  0.1f, 0.8f, 0.5f, 0.3f},
+
+        {-0.4f, -0.4f, 0.8f, 0.5f, 0.3f},
+        { 0.4f,  0.1f, 0.8f, 0.5f, 0.3f},
+        {-0.4f,  0.1f, 0.8f, 0.5f, 0.3f}
+        });
+
+    // 지붕: 삼각형
+    vertices.insert(vertices.end(), {
+        {-0.5f, 0.1f, 0.8f, 0.1f, 0.1f},
+        { 0.5f, 0.1f, 0.8f, 0.1f, 0.1f},
+        { 0.0f, 0.5f, 0.8f, 0.1f, 0.1f}
+        });
+
+    // 문: 사각형
+    vertices.insert(vertices.end(), {
+        {-0.1f, -0.4f, 0.3f, 0.15f, 0.05f},
+        { 0.1f, -0.4f, 0.3f, 0.15f, 0.05f},
+        { 0.1f, -0.1f, 0.3f, 0.15f, 0.05f},
+
+        {-0.1f, -0.4f, 0.3f, 0.15f, 0.05f},
+        { 0.1f, -0.1f, 0.3f, 0.15f, 0.05f},
+        {-0.1f, -0.1f, 0.3f, 0.15f, 0.05f}
+        });
+
+    // 창문: 사각형
+    vertices.insert(vertices.end(), {
+        {0.2f, -0.05f, 0.1f, 0.6f, 0.9f},
+        {0.35f, -0.05f, 0.1f, 0.6f, 0.9f},
+        {0.35f, 0.05f, 0.1f, 0.6f, 0.9f},
+
+        {0.2f, -0.05f, 0.1f, 0.6f, 0.9f},
+        {0.35f, 0.05f, 0.1f, 0.6f, 0.9f},
+        {0.2f, 0.05f, 0.1f, 0.6f, 0.9f}
+        });
+
+
+    // 
     // A2 rotates/scales about this local origin, then places it at Object::position in TRS mode.
     // Center the whole house, not each roof/wall/door/window separately.
     // The starter roof below is only a drawing check; it is not a centered complete house.

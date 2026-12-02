@@ -3,9 +3,7 @@ set(CMAKE_HOST_SYSTEM_NAME "Windows")
 set(CMAKE_HOST_SYSTEM_VERSION "10.0.19045")
 set(CMAKE_HOST_SYSTEM_PROCESSOR "AMD64")
 
-set(_CMAKE_INPUT_TOOLCHAIN_FILE [==[C:\Users\BCA-PC01\AppData\Local\graphics-course\vcpkg\scripts\buildsystems\vcpkg.cmake]==])
-set(_CMAKE_SYSTEM_TOOLCHAIN_FILE "C:/Users/BCA-PC01/AppData/Local/graphics-course/vcpkg/scripts/buildsystems/vcpkg.cmake")
-include("${_CMAKE_SYSTEM_TOOLCHAIN_FILE}")
+
 
 set(CMAKE_SYSTEM "Windows-10.0.19045")
 set(CMAKE_SYSTEM_NAME "Windows")
