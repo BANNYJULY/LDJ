@@ -1,11 +1,7 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "C:\\Users\\BCA-PC01\\Desktop\\LDJ\\build-student\\",
-  "Documents": [
-    {
-      "AbsoluteMoniker": "D:0:0:{43CD9407-A45E-3247-AD8F-0B33D92851A9}|a1.vcxproj|C:\\Users\\BCA-PC01\\Desktop\\LDJ\\student\\a1\\mesh.hpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    }
-  ],
+  "Documents": [],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
@@ -13,21 +9,8 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": -1,
           "Children": [
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "mesh.hpp",
-              "DocumentMoniker": "C:\\Users\\BCA-PC01\\Desktop\\LDJ\\student\\a1\\mesh.hpp",
-              "RelativeDocumentMoniker": "..\\student\\a1\\mesh.hpp",
-              "ToolTip": "C:\\Users\\BCA-PC01\\Desktop\\LDJ\\student\\a1\\mesh.hpp",
-              "RelativeToolTip": "..\\student\\a1\\mesh.hpp",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAALAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2026-11-18T09:15:34.173Z",
-              "EditorCaption": ""
-            },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{cce594b6-0c39-4442-ba28-10c64ac7e89f}"

@@ -2,114 +2,108 @@
 #include "course.hpp"
 using namespace course;
 
-struct Mesh 
+struct Mesh
 {
-    GLuint vao=0,vbo=0,ebo=0;
-    GLsizei indexCount=0;
-    Mesh()=default;
-    Mesh(const Mesh&)=delete; 
-    Mesh& operator=(const Mesh&)=delete;
+    GLuint vao = 0, vbo = 0, ebo = 0;
+    GLsizei indexCount = 0;
+    Mesh() = default;
+    Mesh(const Mesh&) = delete;
+    Mesh& operator=(const Mesh&) = delete;
     ~Mesh()
     {
-        glDeleteVertexArrays(1,&vao);
-        glDeleteBuffers(1,&vbo);
-        glDeleteBuffers(1,&ebo);
+        glDeleteVertexArrays(1, &vao);
+        glDeleteBuffers(1, &vbo);
+        glDeleteBuffers(1, &ebo);
     }
 };
 
 inline std::vector<Vertex> houseVertices()
 {
     // TODO A1.1: build wall, roof, door, and window vertices (x,y,r,g,b).
-    // Hint: Build CPU positions and colors in std::vector<Vertex>; no OpenGL calls are needed here.
-    // In A1, (0, 0) maps to the screen center; x/y are normalized coordinates, not pixels.
-    // Build the whole house around local (0, 0), using the center of its outer bounds
-    // as the origin: (minX + maxX) / 2 = (minY + maxY) / 2 = 0.
-     
- 
-#include <vector>
+    // 전체 바운딩 박스: X [-0.55f, 0.55f], Y [-0.65f, 0.65f] -> 중심 (0.0f, 0.0f) 정렬
+    return {
+        // 1. 벽 (Wall): 선명한 노란색 사각형 (인덱스 0 ~ 3)
+        {-0.45f, -0.65f, 1.00f, 0.90f, 0.20f}, // 0: 좌하단
+        { 0.45f, -0.65f, 1.00f, 0.90f, 0.20f}, // 1: 우하단
+        { 0.45f,  0.15f, 1.00f, 0.90f, 0.20f}, // 2: 우상단
+        {-0.45f,  0.15f, 1.00f, 0.90f, 0.20f}, // 3: 좌상단
 
-        struct Vertex
-    {
-        float x, y;
-        float r, g, b;
+        // 2. 지붕 (Roof): 붉은색 삼각형 (인덱스 4 ~ 6)
+        {-0.55f,  0.15f, 0.85f, 0.25f, 0.25f}, // 4: 좌측 처마
+        { 0.55f,  0.15f, 0.85f, 0.25f, 0.25f}, // 5: 우측 처마
+        { 0.00f,  0.65f, 0.85f, 0.25f, 0.25f}, // 6: 지붕 꼭대기
+
+        // 3. 문 (Door): 갈색 사각형 (인덱스 7 ~ 10)
+       {-0.12f, -0.65f, 0.50f, 0.25f, 0.10f}, // 7: 좌하단
+       { 0.12f, -0.65f, 0.50f, 0.25f, 0.10f}, // 8: 우하단
+       { 0.12f, -0.20f, 0.50f, 0.25f, 0.10f}, // 9: 우상단
+       {-0.12f, -0.20f, 0.50f, 0.25f, 0.10f}, // 10: 좌상단
+
+       // 4. 창문 (Window): 하늘색 사각형 (인덱스 11 ~ 14)
+       { 0.18f, -0.15f, 0.50f, 0.85f, 1.00f}, // 11: 좌하단
+       { 0.36f, -0.15f, 0.50f, 0.85f, 1.00f}, // 12: 우하단
+       { 0.36f,  0.03f, 0.50f, 0.85f, 1.00f}, // 13: 우상단
+       { 0.18f,  0.03f, 0.50f, 0.85f, 1.00f}  // 14: 좌상단
     };
-
-    std::vector<Vertex> vertices;
-
-    // 벽: 사각형
-    vertices.insert(vertices.end(), {
-        {-0.4f, -0.4f, 0.8f, 0.5f, 0.3f},
-        { 0.4f, -0.4f, 0.8f, 0.5f, 0.3f},
-        { 0.4f,  0.1f, 0.8f, 0.5f, 0.3f},
-
-        {-0.4f, -0.4f, 0.8f, 0.5f, 0.3f},
-        { 0.4f,  0.1f, 0.8f, 0.5f, 0.3f},
-        {-0.4f,  0.1f, 0.8f, 0.5f, 0.3f}
-        });
-
-    // 지붕: 삼각형
-    vertices.insert(vertices.end(), {
-        {-0.5f, 0.1f, 0.8f, 0.1f, 0.1f},
-        { 0.5f, 0.1f, 0.8f, 0.1f, 0.1f},
-        { 0.0f, 0.5f, 0.8f, 0.1f, 0.1f}
-        });
-
-    // 문: 사각형
-    vertices.insert(vertices.end(), {
-        {-0.1f, -0.4f, 0.3f, 0.15f, 0.05f},
-        { 0.1f, -0.4f, 0.3f, 0.15f, 0.05f},
-        { 0.1f, -0.1f, 0.3f, 0.15f, 0.05f},
-
-        {-0.1f, -0.4f, 0.3f, 0.15f, 0.05f},
-        { 0.1f, -0.1f, 0.3f, 0.15f, 0.05f},
-        {-0.1f, -0.1f, 0.3f, 0.15f, 0.05f}
-        });
-
-    // 창문: 사각형
-    vertices.insert(vertices.end(), {
-        {0.2f, -0.05f, 0.1f, 0.6f, 0.9f},
-        {0.35f, -0.05f, 0.1f, 0.6f, 0.9f},
-        {0.35f, 0.05f, 0.1f, 0.6f, 0.9f},
-
-        {0.2f, -0.05f, 0.1f, 0.6f, 0.9f},
-        {0.35f, 0.05f, 0.1f, 0.6f, 0.9f},
-        {0.2f, 0.05f, 0.1f, 0.6f, 0.9f}
-        });
-
-
-    // 
-    // A2 rotates/scales about this local origin, then places it at Object::position in TRS mode.
-    // Center the whole house, not each roof/wall/door/window separately.
-    // The starter roof below is only a drawing check; it is not a centered complete house.
-    return {{-.55f,.25f,1,.3f,.3f},{.55f,.25f,1,.3f,.3f},{0,.7f,1,.3f,.3f}};
 }
+
 inline std::vector<unsigned> houseIndices()
 {
     // TODO A1.2: add triangle indices for all four house parts.
-    // Hint: Add vertex indices to std::vector<unsigned>, with three indices per triangle.
-    return {0,1,2};
+    return {
+        // 벽 (Wall)
+        0, 1, 2,
+        0, 2, 3,
+
+        // 지붕 (Roof)
+        4, 5, 6,
+
+        // 문 (Door)
+        7, 8, 9,
+        7, 9, 10,
+
+        // 창문 (Window)
+        11, 12, 13,
+        11, 13, 14
+    };
 }
-inline void createMesh(Mesh& mesh,const std::vector<Vertex>& vertices,const std::vector<unsigned>& indices)
+
+inline void createMesh(Mesh& mesh, const std::vector<Vertex>& vertices, const std::vector<unsigned>& indices)
 {
-    require(mesh.vao==0,"Create each immutable mesh only once");
-    if(vertices.empty()||indices.empty())
+    require(mesh.vao == 0, "Create each immutable mesh only once");
+    if (vertices.empty() || indices.empty())
         return;
+
     // TODO A1.3: glCreateBuffers + glNamedBufferStorage for VBO/EBO; byte sizes, flags=0.
-    // Hint: Use glCreateBuffers(count, names) and glNamedBufferStorage(buffer, byteSize, data, flags). Use size() * sizeof(element type) and data().
-    // Create names in mesh.vbo / mesh.ebo and upload the supplied arrays.
+    glCreateBuffers(1, &mesh.vbo);
+    glNamedBufferStorage(mesh.vbo, vertices.size() * sizeof(Vertex), vertices.data(), 0);
+
+    glCreateBuffers(1, &mesh.ebo);
+    glNamedBufferStorage(mesh.ebo, indices.size() * sizeof(unsigned), indices.data(), 0);
+
     // TODO A1.4: create VAO, attach VBO to binding 0, attach EBO.
-    // Hint: Use glCreateVertexArrays, glVertexArrayVertexBuffer(vao, binding, buffer, offset, stride), and glVertexArrayElementBuffer.
-    // Binding index 0; offset 0; stride sizeof(Vertex).
+    glCreateVertexArrays(1, &mesh.vao);
+    glVertexArrayVertexBuffer(mesh.vao, 0, mesh.vbo, 0, sizeof(Vertex));
+    glVertexArrayElementBuffer(mesh.vao, mesh.ebo);
+
     // TODO A1.5: configure position (location 0, 2 floats) and color (location 1, 3 floats).
-    // Hint: Use glVertexArrayAttribFormat, glVertexArrayAttribBinding, and glEnableVertexArrayAttrib. Use offsetof(Vertex, x) / offsetof(Vertex, r) for byte offsets.
-    // Both attributes use VBO binding index 0. u/v are not enabled yet.
-    mesh.indexCount=GLsizei(indices.size());
+    glVertexArrayAttribFormat(mesh.vao, 0, 2, GL_FLOAT, GL_FALSE, offsetof(Vertex, x));
+    glVertexArrayAttribBinding(mesh.vao, 0, 0);
+    glEnableVertexArrayAttrib(mesh.vao, 0);
+
+    glVertexArrayAttribFormat(mesh.vao, 1, 3, GL_FLOAT, GL_FALSE, offsetof(Vertex, r));
+    glVertexArrayAttribBinding(mesh.vao, 1, 0);
+    glEnableVertexArrayAttrib(mesh.vao, 1);
+
+    mesh.indexCount = GLsizei(indices.size());
 }
+
 inline void drawMesh(const Mesh& mesh)
 {
-    if(!mesh.vao)
+    if (!mesh.vao)
         return; // Keeps an unfinished starter runnable.
+
     // TODO A1.6: bind VAO and issue the indexed draw call.
-    // Hint: Use glBindVertexArray followed by glDrawElements(mode, count, type, indices), with GL_TRIANGLES, GL_UNSIGNED_INT, and nullptr for the EBO start offset.
-    // Count means number of indices, not number of triangles.
+    glBindVertexArray(mesh.vao);
+    glDrawElements(GL_TRIANGLES, mesh.indexCount, GL_UNSIGNED_INT, nullptr);
 }
