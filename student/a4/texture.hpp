@@ -19,33 +19,132 @@ inline void createTexture(Texture& texture, const Image& image)
     texture.width = image.width;
     texture.height = image.height;
 
-    // TODO A4.1: DSA create, allocate one mip level (RGB8), upload RGB/UNSIGNED_BYTE pixels.
-    // Hint: Use target=GL_TEXTURE_2D, internalformat=GL_RGB8, format=GL_RGB, and type=GL_UNSIGNED_BYTE. Set RGB row alignment with glPixelStorei(GL_UNPACK_ALIGNMENT, ...) and restore the previous state.
-    // glCreateTextures / glTextureStorage2D / glTextureSubImage2D.
-    // No mipmaps in this assignment; set a non-mipmap minification filter below.
+     // GPU 텍스처 객체 생성
+    glCreateTextures(GL_TEXTURE_2D, 1, &texture.id);
+
+    // 이미지 저장 공간 할당
+    glTextureStorage2D(
+        texture.id,
+        1,
+        GL_RGB8,
+        texture.width,
+        texture.height
+    );
+
+    // RGB 데이터 정렬
+    GLint previousAlignment = 4;
+    glGetIntegerv(GL_UNPACK_ALIGNMENT, &previousAlignment);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
+    // 이미지 데이터 GPU 업로드
+    glTextureSubImage2D(
+        texture.id,
+        0, 0, 0,
+        texture.width,
+        texture.height,
+        GL_RGB,
+        GL_UNSIGNED_BYTE,
+        image.rgb.data()
+    );
+
+    // 정렬 설정 복구
+    glPixelStorei(GL_UNPACK_ALIGNMENT, previousAlignment);
+
+    // 기본 필터 설정
+    glTextureParameteri(
+        texture.id,
+        GL_TEXTURE_MIN_FILTER,
+        GL_NEAREST
+    );
 }
 
 inline void textureSettings(const Texture& texture, bool linear, bool repeat)
 {
     if (!texture.id) return;
 
-    // TODO A4.2: set min/mag filters and S/T wrap with glTextureParameteri.
-    // Hint: Set GL_TEXTURE_MIN_FILTER/MAG_FILTER to GL_NEAREST or GL_LINEAR, and GL_TEXTURE_WRAP_S/T to GL_REPEAT or GL_CLAMP_TO_EDGE.
-    // F toggles filtering. V toggles wrapping on the separate checker texture.
+    // 텍스처 필터 설정
+    GLint filter = linear ? GL_LINEAR : GL_NEAREST;
+
+    glTextureParameteri(
+        texture.id,
+        GL_TEXTURE_MIN_FILTER,
+        filter
+    );
+
+    glTextureParameteri(
+        texture.id,
+        GL_TEXTURE_MAG_FILTER,
+        filter
+    );
+
+    // 텍스처 반복 설정
+    GLint wrap = repeat ? GL_REPEAT : GL_CLAMP_TO_EDGE;
+
+    glTextureParameteri(
+        texture.id,
+        GL_TEXTURE_WRAP_S,
+        wrap
+    );
+
+    glTextureParameteri(
+        texture.id,
+        GL_TEXTURE_WRAP_T,
+        wrap
+    );
+
 }
 
 inline void createTexturedQuad(Mesh& mesh)
 {
-    // TODO A4.3: four white vertices with position and UV, six indices; use A1 createMesh.
-    // Hint: Use std::vector<Vertex>, std::vector<unsigned>, and createMesh. Vertex field order is x,y,r,g,b,u,v.
-    // Bottom vertices have v=1, top vertices v=0 to match the provided PNG loader.
+
+    // 정점 4개 생성 (위치, 색상, UV 좌표)
+    std::vector<Vertex> vertices =
+    {
+        // x,    y,    r, g, b,   u, v
+        {-0.5f, -0.5f, 1, 1, 1,  0, 1}, // 왼쪽 아래
+        { 0.5f, -0.5f, 1, 1, 1,  1, 1}, // 오른쪽 아래
+        { 0.5f,  0.5f, 1, 1, 1,  1, 0}, // 오른쪽 위
+        {-0.5f,  0.5f, 1, 1, 1,  0, 0}  // 왼쪽 위
+    };
+
+    // 삼각형 2개를 구성하는 인덱스 6개
+    std::vector<unsigned> indices =
+    {
+        0, 1, 2,
+        2, 3, 0
+    };
+
+    // A1에서 구현한 Mesh 생성 함수 사용
+    createMesh(mesh, vertices, indices);
 
     if (!mesh.vao) return;
 
-    // TODO A4.4: connect UV attribute location 2 (two floats) to VBO binding 0.
-    // Hint: Use glVertexArrayAttribFormat, glVertexArrayAttribBinding, glEnableVertexArrayAttrib, and offsetof(Vertex, u).
-    // Existing position/color attributes come from A1 createMesh.
+    // UV attribute 연결 (location = 2)
+    glVertexArrayAttribFormat(
+        mesh.vao,
+        2,
+        2,
+        GL_FLOAT,
+        GL_FALSE,
+        offsetof(Vertex, u)
+    );
+
+    // UV attribute를 VBO binding 0에 연결
+    glVertexArrayAttribBinding(
+        mesh.vao,
+        2,
+        0
+    );
+
+    // UV attribute 활성화
+    glEnableVertexArrayAttrib(
+        mesh.vao,
+        2
+    );
+
 }
+
+
 
 struct UvRect
 {
@@ -65,10 +164,21 @@ inline UvRect insetTile(UvRect uv, int width, int height)
 
 inline UvRect atlasRect(int tile, int columns, int rows, int width, int height)
 {
-    // TODO A4.5: tile number -> row/column -> UV offset and scale.
-    // Hint: Use integer / and % to find the row/column, and floating-point division for UV calculations. Finish with insetTile.
-    // Return insetTile(uv, width, height) after computing the tile rectangle.
-    return {}; // Whole atlas until tile selection is implemented.
+    // 타일 번호를 행과 열로 변환
+    int column = tile % columns;
+    int row = tile / columns;
+
+    // 타일 하나의 UV 크기 계산
+    UvRect uv;
+
+    uv.offset.x = static_cast<float>(column) / columns;
+    uv.offset.y = static_cast<float>(row) / rows;
+
+    uv.scale.x = 1.0f / columns;
+    uv.scale.y = 1.0f / rows;
+
+    // LINEAR 필터링 시 타일 경계가 섞이지 않도록 보정
+    return insetTile(uv, width, height);
 }
 
 struct Sprite
@@ -82,9 +192,51 @@ inline void drawSprite(const Sprite& sprite, GLuint program, UvRect uv)
 {
     if (!sprite.texture || !sprite.texture->id) return;
 
-    // TODO A4.6: bind texture to unit 0, connect sampler, upload textured mode and UV rect.
-    // Hint: Use glBindTextureUnit, glGetUniformLocation, glProgramUniform1i (sampler and bool), and glProgramUniform2f (UV). The sampler value is a texture unit number, not a texture ID.
-    // Reuse drawObject for model upload and indexed drawing.
+        // 텍스처를 texture unit 0에 연결
+    glBindTextureUnit(0, sprite.texture->id);
+
+    // sampler uniform 위치 찾기
+    GLint samplerLocation =
+        glGetUniformLocation(program, "uTexture");
+
+    // sampler에 texture unit 0 전달
+    glProgramUniform1i(
+        program,
+        samplerLocation,
+        0
+    );
+
+    // 텍스처 사용 모드 활성화
+    GLint texturedLocation =
+        glGetUniformLocation(program, "uTextured");
+
+    glProgramUniform1i(
+        program,
+        texturedLocation,
+        GL_TRUE
+    );
+
+    // UV offset 전달
+    GLint uvOffsetLocation =
+        glGetUniformLocation(program, "uUvOffset");
+
+    glProgramUniform2f(
+        program,
+        uvOffsetLocation,
+        uv.offset.x,
+        uv.offset.y
+    );
+
+    // UV scale 전달
+    GLint uvScaleLocation =
+        glGetUniformLocation(program, "uUvScale");
+
+    glProgramUniform2f(
+        program,
+        uvScaleLocation,
+        uv.scale.x,
+        uv.scale.y
+    );
 
     drawObject(sprite.object, program);
-}
+};

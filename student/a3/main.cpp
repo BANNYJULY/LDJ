@@ -1,3 +1,4 @@
+
 #include "camera.hpp"
 
 int main(int argc, char** argv)
@@ -19,13 +20,29 @@ int main(int argc, char** argv)
 
         while (app.begin())
         {
-            // TODO A3.7: update viewport with framebuffer dimensions and update camera state.
-            // Hint: Call glViewport(x, y, width, height) and updateCamera(camera, app).
-            // app.width / app.height are refreshed every frame, including after resize.
+            // A3.7: Update viewport
+            glViewport(
+                0,
+                0,
+                app.width,
+                app.height
+            );
 
+            // Update camera controls
+            updateCamera(camera, app);
+
+            // Use shader program
             glUseProgram(program.id);
-            uploadCamera(program.id, camera, app.width, app.height);
 
+            // Upload camera matrices
+            uploadCamera(
+                program.id,
+                camera,
+                app.width,
+                app.height
+            );
+
+            // Draw all objects
             for (const auto& o : world)
                 drawObject(o, program.id);
 

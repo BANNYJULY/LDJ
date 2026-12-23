@@ -6,6 +6,7 @@ layout(location = 2) in vec2 aUv;
 
 uniform mat3 uModel, uView, uCameraToClipSpace;
 uniform vec2 uUvOffset, uUvScale;
+uniform boo1 uTextured;
 
 out vec3 vColor;
 out vec2 vUv;
@@ -19,5 +20,6 @@ void main()
 
     // TODO A4.7a: map quad UV to the selected atlas region.
     // Hint: Apply uUvScale and uUvOffset to aUv with GLSL vec2 component-wise multiplication and addition.
-    vUv = aUv;
+    vUv = aUv * uUvScale +uUvOffset;
+
 }

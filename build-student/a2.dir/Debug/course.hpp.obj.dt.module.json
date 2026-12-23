@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "a2.dir\\Debug\\course.obj",
+            "outputs": [
+                "a2.dir\\Debug\\course.hpp.obj.dt.module.json",
+                "a2.dir\\Debug\\course.hpp.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}
