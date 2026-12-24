@@ -19,5 +19,6 @@ void main()
            * vec3(aPosition, 1.0);
 
     gl_Position = vec4(p.xy, 0.0, 1.0);
+
     vColor = aColor;
 }

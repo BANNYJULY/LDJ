@@ -1,0 +1,25 @@
+# Visual Studio
+**/.vs/
+*.ipch
+*.suo
+*.VC.db
+
+# Build files
+**/Debug/
+**/Release/
+**/CMakeFiles/
+
+# Compiled files
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.dll
+
+# Visual Studio temporary files
+.vs/
+**/.vs/
+*.vsidx
+*.ipch
+*.suo
+*.VC.db

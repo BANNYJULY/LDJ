@@ -59,12 +59,19 @@ inline void updateCamera(Camera& c, const App& app)
     if (app.down(GLFW_KEY_J))
         c.angle -= rotateSpeed * app.dt;
 
-    // Zoom
-    if (app.down(GLFW_KEY_EQUAL))
+    // Zoom in : +
+    if (app.down(GLFW_KEY_EQUAL) ||
+        app.down(GLFW_KEY_KP_ADD))
+    {
         c.height -= zoomSpeed * app.dt;
+    }
 
-    if (app.down(GLFW_KEY_MINUS))
+    // Zoom out : -    
+    if (app.down(GLFW_KEY_MINUS) ||
+        app.down(GLFW_KEY_KP_SUBTRACT))
+    {
         c.height += zoomSpeed * app.dt;
+    }
 
     // Reset
     if (app.pressed(GLFW_KEY_C))

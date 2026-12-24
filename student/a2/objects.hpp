@@ -4,6 +4,7 @@
 
 #include "mesh.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 // CPU scene data. Mesh is shared; each Object owns only its transform state.
@@ -121,6 +122,9 @@ inline void updateObject(Object& o, const App& app)
         o.angle = 0;
         o.size = { 1, 1 };
     }
+    //Clamp object size
+    o.size.x = std::max(o.size.x, 0.1f);
+    o.size.y = std::max(o.size.y, 0.1f);
 }
 
 inline void drawObject(const Object& o, GLuint program, bool useSRT = false)
