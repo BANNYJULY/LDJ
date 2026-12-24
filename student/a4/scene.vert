@@ -6,7 +6,6 @@ layout(location = 2) in vec2 aUv;
 
 uniform mat3 uModel, uView, uCameraToClipSpace;
 uniform vec2 uUvOffset, uUvScale;
-uniform boo1 uTextured;
 
 out vec3 vColor;
 out vec2 vUv;
